@@ -1,6 +1,7 @@
 'use client';
 
-import { createWhatsAppOrderUrl, WHATSAPP_BUSINESS_NUMBER } from '@/lib/whatsapp';
+import { createWhatsAppOrderUrl } from '@/lib/whatsapp';
+import { useContactSettings } from '@/components/ContactSettingsProvider';
 
 function WhatsAppIcon({ className = 'h-5 w-5' }) {
   return (
@@ -18,6 +19,8 @@ export default function WhatsAppOrderLink({
   requireSize = false,
   onMissingSize,
 }) {
+  const { contactPhone } = useContactSettings();
+
   const handleClick = (event) => {
     event.preventDefault();
     if (requireSize && !size) {
@@ -27,13 +30,14 @@ export default function WhatsAppOrderLink({
     const url = createWhatsAppOrderUrl(product, {
       size,
       baseUrl: window.location.origin,
+      phone: contactPhone,
     });
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
     <a
-      href={`https://wa.me/${WHATSAPP_BUSINESS_NUMBER}`}
+      href={`https://wa.me/${contactPhone.replace(/\D/g, '')}`}
       onClick={handleClick}
       target="_blank"
       rel="noopener noreferrer"

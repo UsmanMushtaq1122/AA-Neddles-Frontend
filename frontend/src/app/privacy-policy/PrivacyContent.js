@@ -3,6 +3,7 @@
 import { Shield, Database, Lock, Globe, Users, Mail, FileText, PackageCheck } from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
 import Accordion from '@/components/Accordion';
+import ContactLink from '@/components/ContactLink';
 
 const breadcrumbs = [
   { label: 'Home', href: '/' },
@@ -244,13 +245,12 @@ export default function PrivacyContent() {
             If you have any questions about our privacy practices or would like to exercise your data rights,
             please contact our Data Protection Officer.
           </p>
-          <a
-            href="mailto:aaneedlesofficial@gmail.com"
+          <ContactLink
+            field="email"
             className="inline-flex items-center gap-2 px-8 py-3 bg-white text-noor-black ty-button hover:bg-zinc-100 transition-colors"
           >
             <Mail size={14} />
-            aaneedlesofficial@gmail.com
-          </a>
+          </ContactLink>
         </div>
       </section>
     </PageLayout>

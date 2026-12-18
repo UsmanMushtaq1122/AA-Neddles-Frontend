@@ -2,6 +2,7 @@
 
 import { RotateCcw, AlertTriangle, CheckCircle, Mail, MessageSquare, ArrowRight, Undo2, Box, Search, RefreshCw, Package, Ban, Scissors, Gem, Shield, Tag } from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
+import ContactLink from '@/components/ContactLink';
 
 const breadcrumbs = [
   { label: 'Home', href: '/' },
@@ -91,7 +92,7 @@ export default function ReturnContent() {
 
         <div className="bg-zinc-50 border border-zinc-100 p-6 md:p-8 mb-8">
           <p className="ty-body-sm text-zinc-600 mb-4">
-            Please email pictures of the defective item to <strong>aaneedlesofficial@gmail.com</strong> or call at <strong>03076916882</strong>, within 7 days after order delivery in case to raise a dispute. AA Needles will look at each dispute on an individual basis and will make every effort to be fair to both parties.
+            Please email pictures of the defective item to <strong><ContactLink field="email" /></strong> or call at <strong><ContactLink field="phone" /></strong>, within 7 days after order delivery in case to raise a dispute. AA Needles will look at each dispute on an individual basis and will make every effort to be fair to both parties.
           </p>
           <p className="ty-body-sm text-zinc-600">
             Once we receive the item our team will review the damage &mdash; once the dispute is settled fairly we will issue a replacement of the same value against the product mentioned in the invoice and send it to the buyer&apos;s address.
@@ -165,20 +166,20 @@ export default function ReturnContent() {
             Our customer support team is ready to assist you with returns, exchanges, and refunds.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="mailto:aaneedlesofficial@gmail.com"
+            <ContactLink
+              field="email"
               className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-white text-noor-black ty-button hover:bg-zinc-100 transition-colors"
             >
               <Mail size={14} />
               Email Returns
-            </a>
-            <a
-              href="https://wa.me/923076916882"
+            </ContactLink>
+            <ContactLink
+              field="whatsapp"
               className="inline-flex items-center justify-center gap-2 px-8 py-3 border border-noor-black/20 text-noor-black ty-button hover:bg-noor-black/5 transition-colors"
             >
               <MessageSquare size={14} />
               WhatsApp Support
-            </a>
+            </ContactLink>
           </div>
         </div>
       </section>

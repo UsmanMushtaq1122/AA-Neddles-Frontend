@@ -5,17 +5,9 @@ import Image from 'next/image';
 import { useState } from 'react';
 import MobileFooterAccordion from '@/components/MobileFooterAccordion';
 import { openMarketingPreferences } from '@/lib/meta-pixel';
+import { useContactSettings } from '@/components/ContactSettingsProvider';
 
 const footerSections = [
-  {
-    title: 'Contact',
-    links: [
-      { label: 'Email', href: 'mailto:aaneedlesofficial@gmail.com' },
-      { label: 'Phone Number', href: 'tel:+923076916882' },
-      { label: 'WhatsApp', href: 'https://wa.me/923076916882' },
-      { label: 'Store Location', href: '/store-locations' },
-    ],
-  },
   {
     title: 'Information',
     links: [
@@ -87,6 +79,23 @@ function SocialIcon({ href, label, icon }) {
 
 export default function Footer() {
   const [openSection, setOpenSection] = useState(null);
+  const contact = useContactSettings();
+
+  const contactPhoneHref = `tel:${contact.contactPhone.replace(/[^\d+]/g, '')}`;
+  const whatsappHref = `https://wa.me/${contact.contactPhone.replace(/\D/g, '')}`;
+  const mobileFooterSections = [
+    {
+      title: 'Contact',
+      links: [
+        { label: `Email: ${contact.contactEmail}`, href: `mailto:${contact.contactEmail}` },
+        { label: `Phone Number: ${contact.contactPhone}`, href: contactPhoneHref },
+        { label: `Address: ${contact.address}`, href: `https://maps.google.com/?q=${encodeURIComponent(contact.address)}` },
+        { label: `WhatsApp: ${contact.contactPhone}`, href: whatsappHref },
+        { label: 'Store Location', href: '/store-locations' },
+      ],
+    },
+    ...footerSections,
+  ];
 
   return (
     <footer className="mobile-footer">
@@ -104,10 +113,10 @@ export default function Footer() {
                 />
               </Link>
               <address className="desktop-footer-address">
-                <span>Near Punjab College, Rachna Town, Ferozwala, Shahdara, Lahore, Lahore</span>
-                <a href="tel:+923076916882">Call: 03076916882</a>
-                <a href="https://wa.me/923076916882" target="_blank" rel="noreferrer">WhatsApp: 03076916882</a>
-                <a href="mailto:aaneedlesofficial@gmail.com">Email: aaneedlesofficial@gmail.com</a>
+                <span>{contact.address}</span>
+                <a href={contactPhoneHref}>Call: {contact.contactPhone}</a>
+                <a href={whatsappHref} target="_blank" rel="noreferrer">WhatsApp: {contact.contactPhone}</a>
+                <a href={`mailto:${contact.contactEmail}`}>Email: {contact.contactEmail}</a>
               </address>
             </div>
 
@@ -154,7 +163,7 @@ export default function Footer() {
         </Link>
 
         <div className="mobile-footer-sections">
-          {footerSections.map((section, index) => (
+          {mobileFooterSections.map((section, index) => (
             <MobileFooterAccordion
               key={section.title}
               title={section.title}

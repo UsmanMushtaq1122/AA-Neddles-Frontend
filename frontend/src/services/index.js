@@ -215,8 +215,8 @@ class ApiClient {
     return responseData;
   }
 
-  get(endpoint) {
-    return this.request(endpoint, { method: 'GET' });
+  get(endpoint, options = {}) {
+    return this.request(endpoint, { ...options, method: 'GET' });
   }
 
   post(endpoint, body) {

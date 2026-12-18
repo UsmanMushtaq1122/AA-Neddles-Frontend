@@ -10,6 +10,7 @@ import StoreProvider from '@/store/StoreProvider';
 import Analytics from '@/components/Analytics';
 import GoogleAuthProvider from '@/components/GoogleAuthProvider';
 import MarketingConsent from '@/components/MarketingConsent';
+import { ContactSettingsProvider } from '@/components/ContactSettingsProvider';
 
 const playfair = { variable: '--font-heading' };
 const inter = { variable: '--font-body' };
@@ -79,15 +80,17 @@ export default function RootLayout({ children }) {
         />
         <GoogleAuthProvider>
           <StoreProvider>
-            <Header />
-            <main id="main-content" className="flex-1"><ClientErrorBoundary>{children}</ClientErrorBoundary></main>
-            <ClientErrorBoundary><NewsletterSection /></ClientErrorBoundary>
-            <ClientErrorBoundary><Footer /></ClientErrorBoundary>
-            <CartDrawer />
-            <BottomNavigation />
-            <ToastContainer />
-            <Analytics />
-            <MarketingConsent />
+            <ContactSettingsProvider>
+              <Header />
+              <main id="main-content" className="flex-1"><ClientErrorBoundary>{children}</ClientErrorBoundary></main>
+              <ClientErrorBoundary><NewsletterSection /></ClientErrorBoundary>
+              <ClientErrorBoundary><Footer /></ClientErrorBoundary>
+              <CartDrawer />
+              <BottomNavigation />
+              <ToastContainer />
+              <Analytics />
+              <MarketingConsent />
+            </ContactSettingsProvider>
           </StoreProvider>
         </GoogleAuthProvider>
       </body>

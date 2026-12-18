@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ChevronDown, Minus, Plus } from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
+import ContactLink from '@/components/ContactLink';
 import { faqsApi } from '@/services/faqs';
 
 const breadcrumbs = [
@@ -189,18 +190,18 @@ export default function FAQContent() {
           Our customer support team is here to help. Reach out to us and we&apos;ll get back to you promptly.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href="mailto:aaneedlesofficial@gmail.com"
+          <ContactLink
+            field="email"
             className="inline-flex items-center justify-center px-8 py-3 bg-white text-noor-black ty-button hover:bg-zinc-100 transition-colors"
           >
             Email Us
-          </a>
-          <a
-            href="https://wa.me/923076916882"
+          </ContactLink>
+          <ContactLink
+            field="whatsapp"
             className="inline-flex items-center justify-center px-8 py-3 border border-noor-black/20 text-noor-black ty-button hover:bg-noor-black/5 transition-colors"
           >
             WhatsApp Us
-          </a>
+          </ContactLink>
         </div>
       </section>
     </PageLayout>

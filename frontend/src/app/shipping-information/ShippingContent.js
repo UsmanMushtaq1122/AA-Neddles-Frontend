@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Truck, Clock, Search, MapPin, AlertTriangle, Info, PackageCheck, ShieldCheck } from 'lucide-react';
 import PageLayout from '@/components/PageLayout';
 import { settingsApi, DEFAULT_SHIPPING } from '@/services/settings';
+import ContactLink from '@/components/ContactLink';
 
 const breadcrumbs = [
   { label: 'Home', href: '/' },
@@ -284,18 +285,18 @@ export default function ShippingContent() {
           Our customer support team is here to assist you with any shipping-related questions.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href="mailto:aaneedlesofficial@gmail.com"
+          <ContactLink
+            field="email"
             className="inline-flex items-center justify-center px-8 py-3 bg-noor-black text-white ty-button hover:bg-noor-gold transition-colors"
           >
             Email Support
-          </a>
-          <a
-            href="https://wa.me/923076916882"
+          </ContactLink>
+          <ContactLink
+            field="whatsapp"
             className="inline-flex items-center justify-center px-8 py-3 border border-zinc-600 text-white ty-button hover:bg-white/10 transition-colors"
           >
             WhatsApp Us
-          </a>
+          </ContactLink>
         </div>
       </section>
     </PageLayout>
