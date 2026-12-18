@@ -73,7 +73,7 @@ export default function ProductCard({ product }) {
 
         {discountPercentage > 0 && (
           <span className="pointer-events-none absolute left-0 top-0 z-20 rounded-tl-xl rounded-tr-xl rounded-br-md bg-[#c9dfad] px-2.5 py-1 text-xs font-semibold text-[#24301e] shadow-sm">
-            -{discountPercentage}%
+            {discountPercentage}% OFF
           </span>
         )}
 

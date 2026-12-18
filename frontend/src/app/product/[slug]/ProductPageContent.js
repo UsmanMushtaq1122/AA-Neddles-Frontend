@@ -196,6 +196,13 @@ export default function ProductPageContent({ slug: initialSlug }) {
   }
 
   const isSale = Number(product.compareAtPrice) > Number(product.price);
+  const discountPercentage = isSale
+    ? Math.round(
+        ((Number(product.compareAtPrice) - Number(product.price)) /
+          Number(product.compareAtPrice)) *
+          100
+      )
+    : 0;
   const singleSize = product.sizes.length === 1 ? product.sizes[0] : null;
   const isSingleSize = ['custom', 'one size', 'free size'].includes(singleSize?.toLowerCase());
   const isCustomSize = singleSize?.toLowerCase() === 'custom';
@@ -384,13 +391,18 @@ export default function ProductPageContent({ slug: initialSlug }) {
                 <span className="text-[12px] uppercase tracking-[0.08em] text-zinc-500 font-semibold">Price</span>
                 <div>
                   {isSale ? (
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <span className="text-[22px] font-semibold text-noor-black tracking-tight">
                         {`Rs. ${(product.price ?? 0).toLocaleString()}`}
                       </span>
                       <span className="text-[16px] text-zinc-400 line-through">
                         {`Rs. ${(product.compareAtPrice ?? 0).toLocaleString()}`}
                       </span>
+                      {discountPercentage > 0 && (
+                        <span className="rounded-full bg-[#c9dfad] px-2.5 py-1 text-[11px] font-semibold text-[#24301e]">
+                          {discountPercentage}% OFF
+                        </span>
+                      )}
                     </div>
                   ) : (
                     <span className="text-[22px] font-semibold text-noor-black tracking-tight">

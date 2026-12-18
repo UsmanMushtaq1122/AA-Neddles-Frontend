@@ -37,6 +37,13 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
 
   const slug = product.slug || product.id;
   const isSale = Number(product.compareAtPrice) > Number(product.price);
+  const discountPercentage = isSale
+    ? Math.round(
+        ((Number(product.compareAtPrice) - Number(product.price)) /
+          Number(product.compareAtPrice)) *
+          100
+      )
+    : 0;
   const MAX_QUANTITY = 10;
 
   const handleAddToBag = () => {
@@ -121,6 +128,11 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                         <span className="text-[14px] text-zinc-400 line-through">
                           {`Rs. ${(product.compareAtPrice ?? 0).toLocaleString()}`}
                         </span>
+                        {discountPercentage > 0 && (
+                          <span className="rounded-full bg-[#c9dfad] px-2 py-1 text-[11px] font-semibold text-[#24301e]">
+                            {discountPercentage}% OFF
+                          </span>
+                        )}
                       </>
                     ) : (
                       <span className="text-[18px] font-bold text-noor-black">
