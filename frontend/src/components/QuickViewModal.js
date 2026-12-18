@@ -35,6 +35,18 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
 
   if (!product) return null;
 
+  const stock = Number(product.stock);
+  const availableQuantity = Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : 0;
+  const isOutOfStock = availableQuantity === 0;
+  const isSizeOutOfStock = (size) =>
+    isOutOfStock ||
+    product.outOfStockSizes?.includes(size) ||
+    product.stockByOption?.[size] === 0 ||
+    product.variants?.some(
+      (variant) =>
+        (variant.size === size || variant.name === size) && variant.stock === 0
+    );
+  const selectedSizeOutOfStock = isSizeOutOfStock(selectedSize);
   const slug = product.slug || product.id;
   const isSale = Number(product.compareAtPrice) > Number(product.price);
   const discountPercentage = isSale
@@ -47,6 +59,10 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
   const MAX_QUANTITY = 10;
 
   const handleAddToBag = () => {
+    if (isOutOfStock || quantity > availableQuantity || selectedSizeOutOfStock) {
+      addToast(isOutOfStock ? 'This product is sold out.' : 'This size is sold out.', 'error');
+      return;
+    }
     addToCart({
       id: product.id,
       title: product.title,
@@ -112,6 +128,11 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                       <span className="ty-caption">No Image</span>
                     </div>
                   )}
+                  {isOutOfStock && (
+                    <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/85 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+                      SOLD OUT
+                    </span>
+                  )}
                 </div>
 
                 <div className="p-5 md:p-8 flex flex-col">
@@ -156,8 +177,9 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                         <button
                           key={size}
                           type="button"
-                          onClick={() => setSelectedSize(size)}
-                          className={`min-w-[46px] px-3.5 py-2 text-[12px] font-medium border transition-all ${selectedSize === size ? 'bg-noor-black text-white border-noor-black' : 'border-zinc-300 text-zinc-700 hover:border-noor-black hover:text-noor-black'
+                          disabled={isSizeOutOfStock(size)}
+                          onClick={() => !isSizeOutOfStock(size) && setSelectedSize(size)}
+                          className={`min-w-[46px] px-3.5 py-2 text-[12px] font-medium border transition-all disabled:cursor-not-allowed disabled:opacity-40 ${selectedSize === size ? 'bg-noor-black text-white border-noor-black' : 'border-zinc-300 text-zinc-700 hover:border-noor-black hover:text-noor-black'
                             }`}
                           aria-pressed={selectedSize === size}
                         >
@@ -183,7 +205,7 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                       <span className="w-11 h-10 grid place-items-center text-[14px] font-medium border-t border-b border-zinc-200" aria-live="polite" aria-label={`Quantity: ${quantity}`}>{quantity}</span>
                       <button
                         onClick={() => setQuantity(Math.min(MAX_QUANTITY, quantity + 1))}
-                        disabled={quantity >= MAX_QUANTITY}
+                        disabled={isOutOfStock || quantity >= Math.min(MAX_QUANTITY, availableQuantity)}
                         className="w-10 h-10 grid place-items-center bg-noor-black text-white disabled:opacity-40 transition-colors hover:bg-zinc-800"
                         aria-label="Increase quantity"
                       >
@@ -193,14 +215,17 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                   </div>
 
                   <div className="mt-6 flex flex-col gap-2.5">
-                    <WhatsAppOrderLink
-                      product={product}
-                      size={selectedSize}
-                      className="flex min-h-12 w-full items-center justify-center gap-2.5 bg-[#25D366] py-3.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#1EBE5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#128C7E] focus-visible:ring-offset-2"
-                    />
+                    {!isOutOfStock && !selectedSizeOutOfStock && (
+                      <WhatsAppOrderLink
+                        product={product}
+                        size={selectedSize}
+                        className="flex min-h-12 w-full items-center justify-center gap-2.5 bg-[#25D366] py-3.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#1EBE5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#128C7E] focus-visible:ring-offset-2"
+                      />
+                    )}
                     <button
                       onClick={handleAddToBag}
-                      className="w-full py-3.5 bg-noor-black text-white text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center justify-center gap-2.5 hover:bg-noor-gold transition-all"
+                      disabled={isOutOfStock || selectedSizeOutOfStock || quantity > availableQuantity}
+                      className="w-full py-3.5 bg-noor-black text-white text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center justify-center gap-2.5 hover:bg-noor-gold transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-noor-black"
                       aria-label="Add to cart"
                     >
                       <ShoppingBag size={16} />

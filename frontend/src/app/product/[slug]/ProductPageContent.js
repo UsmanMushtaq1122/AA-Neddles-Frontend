@@ -204,13 +204,36 @@ export default function ProductPageContent({ slug: initialSlug }) {
           100
       )
     : 0;
+  const stock = Number(product.stock);
+  const availableQuantity = Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : 0;
+  const isOutOfStock = availableQuantity === 0;
+  const isSelectedSizeOutOfStock = Boolean(
+    selectedSize &&
+      ((product.outOfStockSizes && product.outOfStockSizes.includes(selectedSize)) ||
+        (product.stockByOption && product.stockByOption[selectedSize] === 0) ||
+        (product.variants &&
+          product.variants.some(
+            (variant) =>
+              (variant.size === selectedSize || variant.name === selectedSize) &&
+              variant.stock === 0
+          )))
+  );
+  const cannotPurchase = isOutOfStock || isSelectedSizeOutOfStock;
   const singleSize = product.sizes.length === 1 ? product.sizes[0] : null;
   const isSingleSize = ['custom', 'one size', 'free size'].includes(singleSize?.toLowerCase());
   const isCustomSize = singleSize?.toLowerCase() === 'custom';
   const MAX_QUANTITY = 10;
   const handleAddToBag = () => {
+    if (isOutOfStock || quantity > availableQuantity) {
+      addToast('This product is sold out.', 'error');
+      return;
+    }
     if (!selectedSize) {
       addToast('Please select a size', 'warning');
+      return;
+    }
+    if (isSelectedSizeOutOfStock) {
+      addToast('This size is sold out.', 'error');
       return;
     }
     addToCart({
@@ -227,8 +250,16 @@ export default function ProductPageContent({ slug: initialSlug }) {
   };
 
   const handleBuyNow = () => {
+    if (isOutOfStock || quantity > availableQuantity) {
+      addToast('This product is sold out.', 'error');
+      return;
+    }
     if (!selectedSize) {
       addToast('Please select a size', 'warning');
+      return;
+    }
+    if (isSelectedSizeOutOfStock) {
+      addToast('This size is sold out.', 'error');
       return;
     }
 
@@ -336,6 +367,12 @@ export default function ProductPageContent({ slug: initialSlug }) {
                 ))}
               </div>
 
+              {isOutOfStock && (
+                <span className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 bg-black/85 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white">
+                  SOLD OUT
+                </span>
+              )}
+
               <div className="hidden md:block w-1 bg-zinc-200 rounded-full relative shrink-0 ml-4">
                 <div
                   className="absolute top-0 left-0 w-full bg-noor-black rounded-full transition-all duration-75"
@@ -411,7 +448,7 @@ export default function ProductPageContent({ slug: initialSlug }) {
                 {product.title}
               </h1>
               <span className="ml-2 shrink-0 inline-flex items-center border border-zinc-300 text-zinc-600 text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5">
-                In Stock
+                {isOutOfStock ? 'SOLD OUT' : 'In Stock'}
               </span>
             </div>
 
@@ -493,6 +530,7 @@ export default function ProductPageContent({ slug: initialSlug }) {
                 <div className="flex flex-wrap gap-2">
                   {product.sizes.map((size) => {
                     const outOfStock = (
+                      isOutOfStock ||
                       (product.outOfStockSizes && product.outOfStockSizes.includes(size)) ||
                       (product.stockByOption && product.stockByOption[size] === 0) ||
                       (product.variants && product.variants.find(v => (v.size === size || v.name === size) && v.stock === 0))
@@ -541,7 +579,7 @@ export default function ProductPageContent({ slug: initialSlug }) {
                 <span className="w-12 h-11 grid place-items-center text-[15px] font-medium border-t border-b border-zinc-200" aria-live="polite" aria-label={`Quantity: ${quantity}`}>{quantity}</span>
                 <button
                   onClick={() => setQuantity(Math.min(MAX_QUANTITY, quantity + 1))}
-                  disabled={quantity >= MAX_QUANTITY}
+                  disabled={isOutOfStock || quantity >= Math.min(MAX_QUANTITY, availableQuantity)}
                   className="w-11 h-11 grid place-items-center bg-noor-black text-white disabled:opacity-40 transition-colors hover:bg-zinc-800"
                   aria-label="Increase quantity"
                 >
@@ -555,7 +593,8 @@ export default function ProductPageContent({ slug: initialSlug }) {
               <div className="flex gap-4">
                 <button
                   onClick={handleBuyNow}
-                  className="flex-1 py-4 border-2 border-[#000000] bg-[#000000] text-white text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center justify-center transition-colors duration-300 hover:border-[#C5A253] hover:bg-[#C5A253] hover:text-white"
+                  disabled={cannotPurchase || quantity > availableQuantity}
+                  className="flex-1 py-4 border-2 border-[#000000] bg-[#000000] text-white text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center justify-center transition-colors duration-300 hover:border-[#C5A253] hover:bg-[#C5A253] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-[#000000] disabled:hover:bg-[#000000]"
                   aria-label="Buy it now"
                 >
                   BUY IT NOW
@@ -563,20 +602,23 @@ export default function ProductPageContent({ slug: initialSlug }) {
 
                 <button
                   onClick={handleAddToBag}
-                  className="flex-1 py-4 bg-noor-black text-white text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center justify-center gap-3 hover:bg-noor-gold transition-all"
+                  disabled={cannotPurchase || quantity > availableQuantity}
+                  className="flex-1 py-4 bg-noor-black text-white text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center justify-center gap-3 hover:bg-noor-gold transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-noor-black"
                   aria-label="Add to cart"
                 >
                   <ShoppingBag size={18} />
                   ADD TO CART
                 </button>
               </div>
-              <WhatsAppOrderLink
-                product={product}
-                size={selectedSize}
-                requireSize={product.sizes.length > 1}
-                onMissingSize={() => addToast('Please select a size', 'warning')}
-                className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#25D366] px-4 py-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#1EBE5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#128C7E] focus-visible:ring-offset-2"
-              />
+              {!cannotPurchase && (
+                <WhatsAppOrderLink
+                  product={product}
+                  size={selectedSize}
+                  requireSize={product.sizes.length > 1}
+                  onMissingSize={() => addToast('Please select a size', 'warning')}
+                  className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#25D366] px-4 py-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-[#1EBE5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#128C7E] focus-visible:ring-offset-2"
+                />
+              )}
             </div>
 
             <div className="mt-6 border-t border-zinc-100">

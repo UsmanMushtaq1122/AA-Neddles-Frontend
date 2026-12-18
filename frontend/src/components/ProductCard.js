@@ -34,6 +34,8 @@ export default function ProductCard({ product }) {
 
   if (!product) return null;
 
+  const stock = Number(product.stock);
+  const isOutOfStock = !Number.isFinite(stock) || stock <= 0;
   const slug = product.slug || product.id;
   const sellingPrice = Number(product.price);
   const compareAtPrice = Number(product.compareAtPrice);
@@ -77,6 +79,12 @@ export default function ProductCard({ product }) {
           </span>
         )}
 
+        {isOutOfStock && (
+          <span className="pointer-events-none absolute left-1/2 top-1/2 z-[5] -translate-x-1/2 -translate-y-1/2 bg-black/85 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+            SOLD OUT
+          </span>
+        )}
+
         {product.badge ? (
           <span className={`absolute left-3 px-3 py-1 bg-noor-maroon text-white text-xs font-medium shadow-sm z-10 rounded-full ${discountPercentage > 0 ? 'top-10' : 'top-3'}`}>
             {product.badge}
@@ -100,11 +108,13 @@ export default function ProductCard({ product }) {
           />
         </button>
 
-        <WhatsAppOrderLink
-          product={product}
-          iconOnly
-          className="absolute bottom-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md text-[#25D366] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 md:hidden"
-        />
+        {!isOutOfStock && (
+          <WhatsAppOrderLink
+            product={product}
+            iconOnly
+            className="absolute bottom-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md text-[#25D366] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 md:hidden"
+          />
+        )}
 
         <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-300 z-10 pointer-events-auto">
           <div className="flex items-center bg-white/95 backdrop-blur-sm rounded-xl shadow-lg px-4 py-2.5">
@@ -121,11 +131,13 @@ export default function ProductCard({ product }) {
               >
                 <ScanSearch size={20} className="text-zinc-500" />
               </button>
-              <WhatsAppOrderLink
-                product={product}
-                iconOnly
-                className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[#25D366]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] text-[#25D366]"
-              />
+              {!isOutOfStock && (
+                <WhatsAppOrderLink
+                  product={product}
+                  iconOnly
+                  className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[#25D366]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] text-[#25D366]"
+                />
+              )}
               <button
                 type="button"
                 onClick={handleWishlistToggle}
