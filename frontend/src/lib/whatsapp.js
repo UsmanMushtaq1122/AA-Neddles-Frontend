@@ -7,7 +7,7 @@ export function createWhatsAppOrderUrl(product, {
 } = {}) {
   const productName = product.title || product.name || 'Product';
   const productSlug = product.slug || product.id;
-  const price = product.salePrice ?? product.price;
+  const price = product.price;
   const productUrl = new URL(`/product/${encodeURIComponent(productSlug)}`, baseUrl).toString();
   const priceLabel = price == null ? 'Price not listed' : `Rs. ${Number(price).toLocaleString()} (PKR)`;
   const message = [

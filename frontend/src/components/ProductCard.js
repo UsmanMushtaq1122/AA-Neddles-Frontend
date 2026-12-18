@@ -35,17 +35,17 @@ export default function ProductCard({ product }) {
   if (!product) return null;
 
   const slug = product.slug || product.id;
-  const originalPrice = Number(product.price);
-  const salePrice = Number(product.salePrice);
+  const sellingPrice = Number(product.price);
+  const compareAtPrice = Number(product.compareAtPrice);
+  const hasDiscount =
+    product.compareAtPrice != null &&
+    Number.isFinite(sellingPrice) &&
+    sellingPrice > 0 &&
+    Number.isFinite(compareAtPrice) &&
+    compareAtPrice > sellingPrice;
   const discountPercentage =
-    product.salePrice !== null &&
-    product.salePrice !== undefined &&
-    Number.isFinite(originalPrice) &&
-    originalPrice > 0 &&
-    Number.isFinite(salePrice) &&
-    salePrice >= 0 &&
-    salePrice < originalPrice
-      ? Math.round(((originalPrice - salePrice) / originalPrice) * 100)
+    hasDiscount
+      ? Math.round(((compareAtPrice - sellingPrice) / compareAtPrice) * 100)
       : 0;
 
   return (
@@ -147,13 +147,13 @@ export default function ProductCard({ product }) {
           <h3 className="ty-body text-black font-normal line-clamp-2 hover:text-noor-maroon transition-colors">
             {product.title}
           </h3>
-          {product.salePrice ? (
+          {hasDiscount ? (
             <div className="flex items-center gap-2 mt-1">
               <p className="ty-price font-bold text-noor-maroon">
-                {`Rs. ${product.salePrice.toLocaleString()}`}
+                {`Rs. ${product.price.toLocaleString()}`}
               </p>
               <p className="text-[13px] text-zinc-400 line-through">
-                {`Rs. ${product.price?.toLocaleString()}`}
+                {`Rs. ${product.compareAtPrice.toLocaleString()}`}
               </p>
             </div>
           ) : (

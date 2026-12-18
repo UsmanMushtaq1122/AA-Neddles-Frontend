@@ -195,7 +195,7 @@ export default function ProductPageContent({ slug: initialSlug }) {
     );
   }
 
-  const isSale = product.salePrice !== null;
+  const isSale = Number(product.compareAtPrice) > Number(product.price);
   const singleSize = product.sizes.length === 1 ? product.sizes[0] : null;
   const isSingleSize = ['custom', 'one size', 'free size'].includes(singleSize?.toLowerCase());
   const isCustomSize = singleSize?.toLowerCase() === 'custom';
@@ -208,7 +208,7 @@ export default function ProductPageContent({ slug: initialSlug }) {
     addToCart({
       id: product.id,
       title: product.title,
-      price: product.salePrice || product.price,
+      price: product.price,
       image: product.images?.[0] || '',
       selectedSize,
       selectedColor: null,
@@ -386,10 +386,10 @@ export default function ProductPageContent({ slug: initialSlug }) {
                   {isSale ? (
                     <div className="flex items-center gap-3">
                       <span className="text-[22px] font-semibold text-noor-black tracking-tight">
-                        {`Rs. ${(product.salePrice ?? 0).toLocaleString()}`}
+                        {`Rs. ${(product.price ?? 0).toLocaleString()}`}
                       </span>
                       <span className="text-[16px] text-zinc-400 line-through">
-                        {`Rs. ${(product.price ?? 0).toLocaleString()}`}
+                        {`Rs. ${(product.compareAtPrice ?? 0).toLocaleString()}`}
                       </span>
                     </div>
                   ) : (

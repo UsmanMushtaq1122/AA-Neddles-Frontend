@@ -73,7 +73,7 @@ export default async function ProductPage({ params }) {
                 '@type': 'Offer',
                 url: `https://aaneedles.com/product/${slug}`,
                 priceCurrency: 'PKR',
-                price: product.salePrice || product.price,
+                price: product.price,
                 availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
               },
             })

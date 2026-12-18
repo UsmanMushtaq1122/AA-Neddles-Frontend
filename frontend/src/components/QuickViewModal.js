@@ -36,14 +36,14 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
   if (!product) return null;
 
   const slug = product.slug || product.id;
-  const isSale = product.salePrice != null;
+  const isSale = Number(product.compareAtPrice) > Number(product.price);
   const MAX_QUANTITY = 10;
 
   const handleAddToBag = () => {
     addToCart({
       id: product.id,
       title: product.title,
-      price: product.salePrice || product.price,
+      price: product.price,
       image: product.images?.[0] || '',
       selectedSize,
       selectedColor: null,
@@ -116,10 +116,10 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                     {isSale ? (
                       <>
                         <span className="text-[18px] font-bold text-noor-maroon">
-                          {`Rs. ${(product.salePrice ?? 0).toLocaleString()}`}
+                          {`Rs. ${(product.price ?? 0).toLocaleString()}`}
                         </span>
                         <span className="text-[14px] text-zinc-400 line-through">
-                          {`Rs. ${(product.price ?? 0).toLocaleString()}`}
+                          {`Rs. ${(product.compareAtPrice ?? 0).toLocaleString()}`}
                         </span>
                       </>
                     ) : (

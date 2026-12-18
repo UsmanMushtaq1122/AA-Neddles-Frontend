@@ -152,7 +152,7 @@ function getProductFields(product) {
   const details = product?.product || product;
   const name = product?.title || product?.name || details?.name || '';
   const category = details?.category?.name || details?.category || details?.categoryName || '';
-  const price = Number(product?.salePrice ?? product?.price ?? details?.salePrice ?? details?.price ?? 0);
+  const price = Number(product?.price ?? details?.price ?? 0);
   return {
     id: String(product?.id || product?.productId || details?.id || ''),
     name,

@@ -15,7 +15,7 @@ const subCategoryMap = {
 const matchesFilters = (product, filters, priceRanges) => {
   if (!filters || Object.keys(filters).length === 0) return true;
   if (filters.price) {
-    const price = product.salePrice || product.price;
+    const price = product.price;
     const match = filters.price.some((label) => {
       const range = priceRanges.find((r) => r.label === label);
       if (!range) return false;
@@ -138,9 +138,9 @@ export default function CategoryPageContent({ slug }) {
 
     // Apply sorting
     if (sortBy === "price-asc") {
-      result.sort((a, b) => (a.salePrice || a.price) - (b.salePrice || b.price));
+      result.sort((a, b) => a.price - b.price);
     } else if (sortBy === "price-desc") {
-      result.sort((a, b) => (b.salePrice || b.price) - (a.salePrice || a.price));
+      result.sort((a, b) => b.price - a.price);
     } else if (sortBy === "newest") {
       result.sort((a, b) => (b.id || 0) - (a.id || 0));
     } else if (sortBy === "name-asc") {

@@ -20,7 +20,7 @@ export default function OffersPageContent() {
   }, []);
 
   const saleProducts = useMemo(
-    () => products.filter((p) => p.salePrice && p.salePrice < p.price),
+    () => products.filter((p) => Number(p.compareAtPrice) > Number(p.price)),
     [products]
   );
 
