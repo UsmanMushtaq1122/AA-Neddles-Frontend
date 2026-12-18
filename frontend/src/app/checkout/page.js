@@ -33,14 +33,82 @@ import {
   trackPurchase,
   useMarketingConsent,
 } from '@/lib/meta-pixel';
+import { BUY_NOW_CHECKOUT_KEY } from '@/lib/checkout';
 
 export default function CheckoutPage() {
   return <CheckoutContent />;
 }
 
+function getBuyNowCheckoutSource() {
+  const isBuyNow = new URLSearchParams(window.location.search).get('mode') === 'buy-now';
+  if (!isBuyNow) {
+    return {
+      loaded: true,
+      isBuyNow: false,
+      item: null,
+      error: '',
+    };
+  }
+
+  try {
+    const storedItem = window.sessionStorage.getItem(BUY_NOW_CHECKOUT_KEY);
+    if (!storedItem) throw new Error('Buy Now item is missing.');
+
+    const parsedItem = JSON.parse(storedItem);
+    const price = Number(parsedItem?.price);
+    const quantity = Number(parsedItem?.quantity);
+    if (
+      !parsedItem ||
+      typeof parsedItem.id !== 'string' ||
+      typeof parsedItem.title !== 'string' ||
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      !Number.isInteger(quantity) ||
+      quantity <= 0
+    ) {
+      throw new Error('Buy Now item is invalid.');
+    }
+
+    return {
+      loaded: true,
+      isBuyNow: true,
+      item: {
+        ...parsedItem,
+        price,
+        quantity,
+        image: typeof parsedItem.image === 'string' ? parsedItem.image : '',
+        selectedSize:
+          typeof parsedItem.selectedSize === 'string' ? parsedItem.selectedSize : '',
+        selectedColor:
+          typeof parsedItem.selectedColor === 'string' ? parsedItem.selectedColor : null,
+      },
+      error: '',
+    };
+  } catch (error) {
+    console.error('Unable to load Buy Now checkout item', error);
+    try {
+      window.sessionStorage.removeItem(BUY_NOW_CHECKOUT_KEY);
+    } catch (cleanupError) {
+      console.error('Unable to clear invalid Buy Now checkout item', cleanupError);
+    }
+    return {
+      loaded: true,
+      isBuyNow: true,
+      item: null,
+      error: 'We could not load this product for checkout. Please return to the product page and try again.',
+    };
+  }
+}
+
 function CheckoutContent() {
   const router = useRouter();
-  const { items, subtotal, clearCart, refreshCart, syncing } = useCart();
+  const {
+    items: cartItems,
+    subtotal: cartSubtotal,
+    clearCart,
+    refreshCart,
+    syncing,
+  } = useCart();
   const { user, isAuthenticated, hydrated } = useAuth();
   const { addToast } = useToast();
   const firstNameRef = useRef(null);
@@ -49,6 +117,36 @@ function CheckoutContent() {
   const marketingConsent = useMarketingConsent();
 
   const [hydratedPage, setHydratedPage] = useState(false);
+  const [checkoutSource, setCheckoutSource] = useState({
+    loaded: false,
+    isBuyNow: false,
+    item: null,
+    error: '',
+  });
+  const items = useMemo(
+    () =>
+      checkoutSource.isBuyNow && checkoutSource.item
+        ? [checkoutSource.item]
+        : cartItems,
+    [checkoutSource.isBuyNow, checkoutSource.item, cartItems]
+  );
+  const subtotal = useMemo(
+    () =>
+      checkoutSource.isBuyNow && checkoutSource.item
+        ? roundPrice(checkoutSource.item.price * checkoutSource.item.quantity)
+        : cartSubtotal,
+    [checkoutSource.isBuyNow, checkoutSource.item, cartSubtotal]
+  );
+  const checkoutRedirect = checkoutSource.isBuyNow
+    ? '/checkout?mode=buy-now'
+    : '/checkout';
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCheckoutSource(getBuyNowCheckoutSource());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Revalidate live product prices and cart state from the backend API on checkout mount
   useEffect(() => {
@@ -59,10 +157,10 @@ function CheckoutContent() {
 
   // Fallback route protection in case the middleware matcher is bypassed
   useEffect(() => {
-    if (hydrated && !isAuthenticated) {
-      router.replace('/login?redirect=/checkout');
+    if (hydrated && checkoutSource.loaded && !isAuthenticated) {
+      router.replace(`/login?redirect=${encodeURIComponent(checkoutRedirect)}`);
     }
-  }, [hydrated, isAuthenticated, router]);
+  }, [hydrated, checkoutSource.loaded, isAuthenticated, checkoutRedirect, router]);
   const [step, setStep] = useState('checkout');
   const [placing, setPlacing] = useState(false);
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState('');
@@ -105,17 +203,17 @@ function CheckoutContent() {
   }, [isAuthenticated, user]);
 
   useEffect(() => {
-    if (!hydratedPage || syncing || !items.length || !marketingConsent || checkoutStarted.current) return;
+    if (!hydratedPage || !checkoutSource.loaded || syncing || !items.length || !marketingConsent || checkoutStarted.current) return;
     checkoutStarted.current = true;
     trackInitiateCheckout(items);
-  }, [hydratedPage, items, marketingConsent, syncing]);
+  }, [hydratedPage, checkoutSource.loaded, items, marketingConsent, syncing]);
 
   useEffect(() => {
-    if (hydratedPage && items.length === 0 && step !== 'confirmed') {
+    if (hydratedPage && checkoutSource.loaded && items.length === 0 && step !== 'confirmed') {
       const timer = setTimeout(() => setStep('empty'), 0);
       return () => clearTimeout(timer);
     }
-  }, [hydratedPage, items, step]);
+  }, [hydratedPage, checkoutSource.loaded, items, step]);
 
   const shippingCost = useMemo(() => {
     if (deliveryMethod === 'express') return Number(shipping.expressShippingCost) || 0;
@@ -285,7 +383,15 @@ function CheckoutContent() {
       if (res.success) {
         const order = res.data?.order || res.data;
         if (order?.metaPurchaseEventId) trackPurchase(order, order.metaPurchaseEventId);
-        clearCart();
+        if (checkoutSource.isBuyNow) {
+          try {
+            window.sessionStorage.removeItem(BUY_NOW_CHECKOUT_KEY);
+          } catch (error) {
+            console.error('Unable to clear completed Buy Now checkout item', error);
+          }
+        } else {
+          clearCart();
+        }
         setConfirmedOrderNumber(order?.orderNumber || '');
         setConfirmedEmailAccepted(
           res.data?.order?.emailStatus === 'accepted' || res.data?.emailStatus === 'accepted'
@@ -300,7 +406,7 @@ function CheckoutContent() {
       if (err.status === 401 || err.message?.toLowerCase().includes('token') || err.message?.toLowerCase().includes('unauthorized') || err.message?.toLowerCase().includes('expired')) {
         addToast('Your session has expired. Please sign in to complete your order.', 'error');
         setTimeout(() => {
-          router.push('/login?redirect=/checkout');
+          router.push(`/login?redirect=${encodeURIComponent(checkoutRedirect)}`);
         }, 1500);
       } else {
         addToast(err.message || 'Failed to place order. Please try again.', 'error');
@@ -310,8 +416,22 @@ function CheckoutContent() {
     }
   };
 
-  if (!hydratedPage) return <CheckoutSkeleton />;
+  if (!hydratedPage || !checkoutSource.loaded) return <CheckoutSkeleton />;
   if (hydrated && !isAuthenticated) return <CheckoutSkeleton />;
+  if (checkoutSource.error) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <h1 className="text-xl font-semibold text-noor-black">Unable to start checkout</h1>
+        <p className="mt-3 text-sm text-zinc-500">{checkoutSource.error}</p>
+        <Link
+          href="/"
+          className="mt-6 inline-flex min-h-12 items-center justify-center bg-noor-black px-8 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-noor-gold"
+        >
+          Continue shopping
+        </Link>
+      </div>
+    );
+  }
   if (step === 'empty') return <EmptyCart />;
   if (step === 'confirmed') {
     return (

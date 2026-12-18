@@ -2,16 +2,17 @@
 
 import { useState, useEffect, use, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Minus, Plus, Heart, ShoppingBag, X } from 'lucide-react';
+import { ArrowRight, Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import { productsApi } from '@/services/products';
 import ProductCard from '@/components/ProductCard';
 import Accordion from '@/components/Accordion';
 import { useCart } from '@/hooks/useCart';
-import { useWishlist } from '@/hooks/useWishlist';
 import { useToast } from '@/hooks/useToast';
 import WhatsAppOrderLink from '@/components/WhatsAppOrderLink';
 import { productGalleryImageUrl, productThumbImageUrl, productCardImageUrl } from '@/lib/cloudinary';
+import { BUY_NOW_CHECKOUT_KEY } from '@/lib/checkout';
 import { trackViewContent, useMarketingConsent } from '@/lib/meta-pixel';
 
 const PLACEHOLDER_IMAGE = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23f0f0f0' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='18' fill='%23999'%3EImage Unavailable%3C/text%3E%3C/svg%3E`;
@@ -27,6 +28,7 @@ function shuffleArray(arr) {
 
 export default function ProductPageContent({ slug: initialSlug }) {
   const slug = initialSlug;
+  const router = useRouter();
   const [product, setProduct] = useState(null);
   const [recentlyViewed, setRecentlyViewed] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +63,6 @@ export default function ProductPageContent({ slug: initialSlug }) {
   }, [sizeChartOpen]);
 
   const { addToCart } = useCart();
-  const { isWishlisted, toggleWishlist } = useWishlist();
   const { addToast } = useToast();
   const marketingConsent = useMarketingConsent();
 
@@ -223,6 +224,38 @@ export default function ProductPageContent({ slug: initialSlug }) {
       slug: product.slug,
     });
     addToast(`${product.title} added to your bag`);
+  };
+
+  const handleBuyNow = () => {
+    if (!selectedSize) {
+      addToast('Please select a size', 'warning');
+      return;
+    }
+
+    const price = Number(product.price);
+    if (!Number.isFinite(price) || price <= 0) {
+      addToast('This product price is unavailable. Please try again later.', 'error');
+      return;
+    }
+
+    const checkoutItem = {
+      id: product.id,
+      title: product.title || product.name,
+      image: product.images?.[0] || '',
+      selectedSize,
+      selectedColor: null,
+      quantity,
+      price,
+      slug: product.slug,
+    };
+
+    try {
+      window.sessionStorage.setItem(BUY_NOW_CHECKOUT_KEY, JSON.stringify(checkoutItem));
+      router.push('/checkout?mode=buy-now');
+    } catch (error) {
+      console.error('Unable to start Buy Now checkout', error);
+      addToast('Unable to start checkout. Please try again.', 'error');
+    }
   };
 
   const categoryLabel = (product.category || '')
@@ -521,16 +554,12 @@ export default function ProductPageContent({ slug: initialSlug }) {
             <div className="mt-8 flex flex-col gap-3">
               <div className="flex gap-4">
                 <button
-                  onClick={() => {
-                    const wasWishlisted = isWishlisted(product.id);
-                    toggleWishlist(product);
-                    addToast(wasWishlisted ? 'Removed from wishlist' : 'Added to wishlist');
-                  }}
+                  onClick={handleBuyNow}
                   className="flex-1 py-4 border-2 border-noor-black text-noor-black text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center justify-center gap-3 hover:bg-zinc-50 transition-all"
-                  aria-label={isWishlisted(product.id) ? 'Remove from wishlist' : 'Add to wishlist'}
+                  aria-label="Buy it now"
                 >
-                  <Heart size={18} />
-                  ADD TO WISHLIST
+                  <ArrowRight size={18} />
+                  BUY IT NOW
                 </button>
 
                 <button
