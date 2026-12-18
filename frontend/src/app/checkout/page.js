@@ -13,6 +13,7 @@ import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { ordersApi } from '@/services/orders';
+import { productsApi } from '@/services/products';
 import { api } from '@/services';
 import { roundPrice } from '@/lib/utils';
 import FloatingInput from '@/components/checkout/FloatingInput';
@@ -142,10 +143,40 @@ function CheckoutContent() {
     : '/checkout';
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setCheckoutSource(getBuyNowCheckoutSource());
+    let active = true;
+    const timer = setTimeout(async () => {
+      const source = getBuyNowCheckoutSource();
+      if (!source.isBuyNow || !source.item) {
+        setCheckoutSource(source);
+        return;
+      }
+
+      try {
+        const response = await productsApi.getById(source.item.id);
+        const price = Number(response?.data?.price);
+        if (!Number.isFinite(price) || price <= 0) {
+          throw new Error('The product price is unavailable.');
+        }
+        if (active) {
+          setCheckoutSource({
+            ...source,
+            item: { ...source.item, price },
+          });
+        }
+      } catch (error) {
+        console.error('Unable to refresh Buy Now checkout price', error);
+        if (active) {
+          setCheckoutSource({
+            ...source,
+            error: 'We could not verify the current product price. Please return to the product page and try again.',
+          });
+        }
+      }
     }, 0);
-    return () => clearTimeout(timer);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, []);
 
   // Revalidate live product prices and cart state from the backend API on checkout mount

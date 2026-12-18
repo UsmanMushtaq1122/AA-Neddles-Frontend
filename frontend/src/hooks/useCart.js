@@ -28,7 +28,7 @@ function mapApiItem(item) {
     id: item.product?.id || item.productId,
     _cartItemId: item.id,
     title: item.product?.name || '',
-    price: item.price || item.product?.price || 0,
+    price: Number(item.product?.price ?? item.price ?? 0),
     image: item.product?.images?.[0]?.url || item.product?.image || '',
     slug: item.product?.slug || '',
     quantity: item.quantity,

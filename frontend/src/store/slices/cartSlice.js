@@ -75,6 +75,16 @@ const cartSlice = createSlice({
       state.items = action.payload;
       saveCart(state.items);
     },
+    updateCartPricesAction: (state, action) => {
+      const pricesByProductId = new Map(
+        action.payload.map(({ id, price }) => [id, price])
+      );
+      state.items = state.items.map((item) => {
+        const price = pricesByProductId.get(item.id);
+        return price === undefined ? item : { ...item, price };
+      });
+      saveCart(state.items);
+    },
     mergeCartFromApiAction: (state, action) => {
       const serverItems = action.payload;
       const localItems = state.items;
@@ -88,7 +98,11 @@ const cartSlice = createSlice({
         if (localMatches.length > 0) {
           const totalLocalQty = localMatches.reduce((sum, l) => sum + l.quantity, 0);
           const mergedQty = Math.max(serverItem.quantity, totalLocalQty);
-          merged.push({ ...localMatches[0], quantity: mergedQty });
+          merged.push({
+            ...localMatches[0],
+            price: serverItem.price ?? localMatches[0].price,
+            quantity: mergedQty,
+          });
         } else {
           merged.push(serverItem);
         }
@@ -119,6 +133,7 @@ export const {
   openCartAction,
   closeCartAction,
   setCartFromApiAction,
+  updateCartPricesAction,
   mergeCartFromApiAction,
   setSyncingAction,
 } = cartSlice.actions;

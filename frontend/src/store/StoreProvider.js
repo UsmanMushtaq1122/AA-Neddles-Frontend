@@ -4,9 +4,14 @@ import { useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, { hydrateAuthAction, logoutAction } from './slices/authSlice';
-import cartReducer, { hydrateCartAction, loadCart } from './slices/cartSlice';
+import cartReducer, {
+  hydrateCartAction,
+  loadCart,
+  updateCartPricesAction,
+} from './slices/cartSlice';
 import wishlistReducer, { hydrateWishlistAction, loadWishlist } from './slices/wishlistSlice';
 import toastReducer from './slices/toastSlice';
+import { productsApi } from '@/services/products';
 
 function loadAuth() {
   if (typeof window === 'undefined') return null;
@@ -39,8 +44,29 @@ function HydrateStore({ store }) {
     } else {
       store.dispatch(hydrateAuthAction(null));
     }
-    store.dispatch(hydrateCartAction(loadCart()));
+    const cartItems = loadCart();
+    store.dispatch(hydrateCartAction(cartItems));
     store.dispatch(hydrateWishlistAction(loadWishlist()));
+
+    if (!authData && Array.isArray(cartItems) && cartItems.length > 0) {
+      const productIds = [...new Set(cartItems.map((item) => item.id))];
+      Promise.all(
+        productIds.map(async (id) => {
+          try {
+            const response = await productsApi.getById(id);
+            const rawPrice = response?.data?.price;
+            if (rawPrice == null) return null;
+            const price = Number(rawPrice);
+            return Number.isFinite(price) && price >= 0 ? { id, price } : null;
+          } catch (error) {
+            console.error(`Unable to refresh cart price for product ${id}:`, error);
+            return null;
+          }
+        })
+      ).then((priceUpdates) => {
+        store.dispatch(updateCartPricesAction(priceUpdates.filter(Boolean)));
+      });
+    }
 
     const handleAuthExpired = () => {
       if (mounted) store.dispatch(logoutAction());
