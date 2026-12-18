@@ -4,7 +4,7 @@ import { useState, useEffect, use, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { ArrowRight, Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import { productsApi } from '@/services/products';
 import ProductCard from '@/components/ProductCard';
 import Accordion from '@/components/Accordion';
@@ -555,10 +555,9 @@ export default function ProductPageContent({ slug: initialSlug }) {
               <div className="flex gap-4">
                 <button
                   onClick={handleBuyNow}
-                  className="flex-1 py-4 border-2 border-noor-black text-noor-black text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center justify-center gap-3 hover:bg-zinc-50 transition-all"
+                  className="flex-1 py-4 border-2 border-[#000000] bg-[#000000] text-white text-[11px] font-semibold uppercase tracking-[0.06em] flex items-center justify-center transition-colors duration-300 hover:border-[#C5A253] hover:bg-[#C5A253] hover:text-white"
                   aria-label="Buy it now"
                 >
-                  <ArrowRight size={18} />
                   BUY IT NOW
                 </button>
 
