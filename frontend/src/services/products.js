@@ -1,5 +1,7 @@
 import { api } from './index';
 
+const getFreshProductData = (endpoint) => api.get(endpoint, { cache: 'no-store' });
+
 export const productsApi = {
   getAll: (params = {}) => {
     const query = new URLSearchParams();
@@ -14,23 +16,23 @@ export const productsApi = {
     if (params.isFeatured !== undefined) query.set('isFeatured', params.isFeatured);
     if (params.status) query.set('status', params.status);
     const qs = query.toString();
-    return api.get(`/products${qs ? `?${qs}` : ''}`);
+    return getFreshProductData(`/products${qs ? `?${qs}` : ''}`);
   },
-  getById: (id) => api.get(`/products/${id}`),
-  getBySlug: (slug) => api.get(`/products/slug/${slug}`),
+  getById: (id) => getFreshProductData(`/products/${id}`),
+  getBySlug: (slug) => getFreshProductData(`/products/slug/${slug}`),
   search: (params = {}) => {
     const query = new URLSearchParams();
     if (params.q) query.set('search', params.q);
     if (params.page) query.set('page', params.page);
     if (params.limit) query.set('limit', params.limit);
     const qs = query.toString();
-    return api.get(`/products${qs ? `?${qs}` : ''}`);
+    return getFreshProductData(`/products${qs ? `?${qs}` : ''}`);
   },
   getFacets: (params = {}) => {
     const query = new URLSearchParams();
     if (params.status) query.set('status', params.status);
     const qs = query.toString();
-    return api.get(`/products/facets${qs ? `?${qs}` : ''}`);
+    return getFreshProductData(`/products/facets${qs ? `?${qs}` : ''}`);
   },
   create: (formData) => api.upload('/products', formData),
   update: (id, formData) => api.uploadPut(`/products/${id}`, formData),
